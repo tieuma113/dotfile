@@ -11,11 +11,19 @@ return {
     {
       "<leader>ft",
       function()
-        local ext = vim.fn.input("Grep in file type (e.g. lua, cpp, py): ")
-        if ext == "" then return end
-        require("telescope.builtin").live_grep({ glob_pattern = "*." .. ext })
+        local input = vim.fn.input("Grep in file types (e.g. h cpp hpp c): ")
+        local globs = {}
+        for ext in input:gmatch("[^%s,]+") do
+          ext = ext:gsub("^%*?%.", "")
+          if ext ~= "" then table.insert(globs, "*." .. ext) end
+        end
+        if #globs == 0 then return end
+        require("telescope.builtin").live_grep({
+          glob_pattern = globs,
+          prompt_title = "Live grep (" .. table.concat(globs, " ") .. ")",
+        })
       end,
-      desc = "Live grep by file type",
+      desc = "Live grep by file types",
     },
   },
   config = function()
